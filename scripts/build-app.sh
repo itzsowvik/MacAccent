@@ -9,12 +9,19 @@ MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 ICONSET_DIR="$BUILD_DIR/AppIcon.iconset"
 
-echo "Building MacAccent (release)..."
-# shellcheck disable=SC2086
-swift build --package-path "$ROOT_DIR" -c release ${SWIFT_BUILD_FLAGS:-}
+ARCH_FLAGS=()
+if [[ "${UNIVERSAL:-0}" == "1" ]]; then
+    echo "Building MacAccent (release, universal arm64 + x86_64)..."
+    ARCH_FLAGS=(--arch arm64 --arch x86_64)
+else
+    echo "Building MacAccent (release)..."
+fi
 
 # shellcheck disable=SC2086
-BIN_DIR="$(swift build --package-path "$ROOT_DIR" -c release ${SWIFT_BUILD_FLAGS:-} --show-bin-path)"
+swift build --package-path "$ROOT_DIR" -c release "${ARCH_FLAGS[@]}" ${SWIFT_BUILD_FLAGS:-}
+
+# shellcheck disable=SC2086
+BIN_DIR="$(swift build --package-path "$ROOT_DIR" -c release "${ARCH_FLAGS[@]}" ${SWIFT_BUILD_FLAGS:-} --show-bin-path)"
 EXECUTABLE="$BIN_DIR/MacAccent"
 
 if [[ ! -f "$EXECUTABLE" ]]; then

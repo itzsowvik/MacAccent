@@ -5,8 +5,11 @@
   <p>
     <img src="https://img.shields.io/badge/macOS-14%2B%20(Sonoma%20%E2%80%93%2027)-007AFF?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
     <img src="https://img.shields.io/badge/Swift-6.0-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
-    <img src="https://img.shields.io/badge/Dependencies-Zero-34C759?style=flat-square" alt="Zero Dependencies" />
+    <img src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2B%20Intel-5856D6?style=flat-square&logo=apple&logoColor=white" alt="Universal Binary" />
     <img src="https://img.shields.io/badge/License-MIT-8E8E93?style=flat-square" alt="MIT License" />
+  </p>
+  <p>
+    <a href="https://github.com/itzsowvik/MacAccent/releases/latest"><strong>Download Latest DMG (v1.0.0)</strong></a>
   </p>
 </div>
 
@@ -66,7 +69,17 @@ flowchart LR
 - **Swift 6.0+** — either [Xcode](https://developer.apple.com/xcode/) or Apple Command Line Tools (`xcode-select --install`)
 - **Zero third-party dependencies** — built purely with Apple system frameworks (`SwiftUI`, `AppKit`, `CoreGraphics`, `ImageIO`, `AVFoundation`, `ScreenCaptureKit`, `ServiceManagement`)
 
-## Build & Installation
+## Download & Install (Prebuilt DMG)
+
+1. Download **`MacAccent-1.0.0.dmg`** from the [**Latest GitHub Release**](https://github.com/itzsowvik/MacAccent/releases/latest) (Universal binary for Apple Silicon & Intel Macs).
+2. Open the downloaded `.dmg` and drag **MacAccent.app** into your **Applications** folder.
+3. Launch **MacAccent** from Applications — look for the color-tinted circular icon in your macOS menu bar.
+
+> **First launch note (unsigned / ad-hoc signed build):** Because the prebuilt DMG is ad-hoc signed rather than Apple-notarized, macOS Gatekeeper may show an *"Apple could not verify"* warning on first launch. To open it:
+> - Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**, **or**
+> - Run `xattr -cr /Applications/MacAccent.app` in Terminal and open it normally.
+
+## Build from Source
 
 ### 1. Clone the repository
 
@@ -75,17 +88,23 @@ git clone https://github.com/itzsowvik/MacAccent.git
 cd MacAccent
 ```
 
-### 2. Build the macOS `.app` bundle
+### 2. Build the macOS `.app` bundle or `.dmg` installer
 
-Run the packaging script to compile a release build, generate a multi-resolution Retina `AppIcon.icns`, assemble `build/MacAccent.app`, and ad-hoc code sign it:
+Build a local `.app` bundle:
 
 ```bash
 ./scripts/build-app.sh
 ```
 
+Or build a compressed Universal (`arm64` + `x86_64`) `.dmg` installer + SHA-256 checksum:
+
+```bash
+./scripts/build-dmg.sh
+```
+
 > **Optional — Sign with your own Apple Developer certificate:**
 > ```bash
-> SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" ./scripts/build-app.sh
+> SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" ./scripts/build-dmg.sh
 > ```
 
 ### 3. Run or Install to `/Applications`
@@ -125,6 +144,7 @@ MacAccent/
 │   └── Info.plist                       # LSUIElement = true, app metadata
 ├── scripts/
 │   ├── build-app.sh                     # Builds release binary, .icns icon & signed .app bundle
+│   ├── build-dmg.sh                     # Builds Universal .app & compressed drag-to-Applications .dmg
 │   ├── generate-icon.swift              # Generates multi-resolution Retina AppIcon.icns
 │   └── test.sh                          # Runs Swift Testing suite (Xcode & CLT compatible)
 ├── Sources/
